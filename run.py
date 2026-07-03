@@ -12,8 +12,8 @@ class CertificateApp:
         self.root.geometry("1250x800")
         self.root.minsize(1100, 700)
         
-        self.FONT_REGULAR = "templates/vestisans-regular.ttf"
-        self.FONT_BOLD = "templates/vestisans-bold.ttf"
+        self.FONT_REGULAR = "templates/Montserrat-SemiBoldItalic.ttf"
+        self.FONT_BOLD = "templates/Montserrat-Medium.ttf"
         
         self.labels_map = {
             "name": "ФИО студента",
@@ -35,6 +35,44 @@ class CertificateApp:
         self.students = []
         
         self.setup_ui()
+
+        def Сopy_text(event):
+            try:
+                text = event.widget.selection_get()
+                self.root.clipboard_clear()
+                self.root.clipboard_append(text)
+            except tk.TclError:
+                pass
+            return "break"
+
+        def paste_text(event):
+            try:
+                text = self.root.clipboard_get()
+
+                if event.widget.selection_present():
+                    event.widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+                
+                current_pos = event.widget.index(tk.INSERT)
+                event.widget.insert(current_pos, text)
+                
+                for key, entry in self.entries.items():
+                    if entry == event.widget:
+                        self.update_text(key, entry.get())
+                        break
+            except tk.TclError:
+                pass
+            return "break"
+
+        def select_all(event):
+            event.widget.select_range(0, tk.END)
+            event.widget.icursor(tk.END)
+            return "break"
+
+        for widget in (self.root,):
+            for modifier in ("Control", "Command"):
+                widget.bind_class("Entry", f"<{modifier}-a>", select_all)
+                widget.bind_class("Entry", f"<{modifier}-c>", Сopy_text)
+                widget.bind_class("Entry", f"<{modifier}-v>", paste_text)
         
     def setup_ui(self):
         # Главный контейнер
